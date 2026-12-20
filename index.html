@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart FAQ Assistant</title>
+<style>body{font:16px "Times New Roman",serif;max-width:520px;margin:auto;padding:16px;background:#fff;color:#111}
+#log{height:60vh;overflow:auto;border:1px solid #999;padding:8px}.u{text-align:right;color:#036}input{width:74%;padding:8px;font:inherit}button{padding:8px;font:inherit}</style>
+<h2>Smart FAQ Assistant</h2><div id="log"></div><p><input id="q" placeholder="Ask a question"> <button onclick="ask()">Send</button></p>
+<script>
+const faqs=[["What is the college time?","College runs from 9 AM to 4 PM."],["How to pay the fee?","Pay the fee online or at the office counter."],["When is the exam?","Exam dates are posted on the notice board."],["Where is the library?","The library is on the first floor."],["How to apply for leave?","Submit a leave letter to your class advisor."]];
+const stop="a an the is are i to of for what how when where can do does my in on me".split(" ");
+const syn={fees:"fee",cost:"fee",timing:"time",timings:"time",hours:"time",exams:"exam",test:"exam",books:"library"};
+const keys=t=>[...new Set((t.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!stop.includes(w)).map(w=>Object.hasOwn(syn,w)?syn[w]:w))];
+function dist(a,b){let d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){let o=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!=b[j-1]));p=o}}return d[b.length]}
+function score(u,f){if(!u.length||!f.length)return 0;const h=u.filter(x=>f.some(y=>x==y||(x.length>3&&dist(x,y)==1))).length;return Math.min(1,2*h/(u.length+f.length))}
+function say(t,c){const p=document.createElement("p");p.className=c;p.textContent=t;log.append(p);log.scrollTop=log.scrollHeight}
+function ask(){const t=q.value.trim();if(!t)return;q.value="";say("You: "+t,"u");let best=0,i=-1;faqs.forEach((f,n)=>{const s=score(keys(t),keys(f[0]));if(s>best){best=s;i=n}});
+say(best>=.5?"Bot: "+faqs[i][1]+" [match "+Math.floor(best*100)+"%]":best>=.25?"Bot: Did you mean: "+faqs[i][0]:"Bot: Sorry, I do not know that yet.","b")}
+q.onkeydown=e=>{if(e.key=="Enter")ask()};
+</script>
